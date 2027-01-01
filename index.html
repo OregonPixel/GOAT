@@ -39,9 +39,9 @@ main{height:clamp(302px,42dvh,410px);border-radius:48%;box-shadow:inset 0 0 0 6p
 </head><body><header><strong>GOAT</strong><button id="mode"></button><button id="help"></button></header>
 <section id="score"></section><div id="losses" aria-live="polite"></div><main id="felt"></main><p id="status" aria-live="polite"></p><div id="summary" hidden></div><div id="chooser"></div><footer id="hand"></footer><button id="action" hidden></button>
 <div id="bar"><button id="shareGame"></button><button id="watch"></button><button id="pause"></button></div>
-<dialog id="settings"><strong>GOAT</strong><div><button id="learn"></button><select id="language" aria-label="Language / Idioma"><option value="en">English</option><option value="es">Español</option></select></div><label id="profileLabel" for="nickname"></label><br><input id="nickname" maxlength="12" autocomplete="off"><div id="note"></div><p id="hint"></p><div id="matchup"><div id="clubs"></div><button id="shuffleTeams"></button></div><div id="seats"></div>
+<dialog id="settings"><strong>GOAT</strong><div><button id="learn"></button><select id="language" aria-label="Language / Idioma"><option value="en">English</option><option value="es">Español</option></select></div><label id="profileLabel" for="nickname"></label><br><input id="nickname" maxlength="12" autocomplete="off"><div id="note"></div><p id="hint"></p><button id="learnMode"></button><div id="matchup"><div id="clubs"></div><button id="shuffleTeams"></button></div><div id="seats"></div>
 <button id="solo"></button><button id="bots"></button><br><button id="apply"></button><button id="reset" hidden></button>
-<nav><a id="support" href="support.html"></a> · <a id="privacy" href="privacy.html"></a></nav><small>GOAT · 0.3.1 · OregonPixel</small></dialog>
+<nav><a id="support" href="support.html"></a> · <a id="privacy" href="privacy.html"></a></nav><small>GOAT · 0.3.2 · OregonPixel</small></dialog>
 <script src="game.js"></script><script src="en.js"></script><script src="art.js"></script><script src="ui.js?v=3"></script><style>
 #learn{background:#174c41;color:#ffdf93;border:1px solid #e8cc7d;padding:9px 12px}#language{font-size:14px}
 #instructions{width:min(94%,530px);padding:0 18px 20px;text-align:left;overscroll-behavior:contain}
@@ -84,4 +84,78 @@ el('help').onclick=el('learn').onclick=()=>{
  el('instructions').scrollTop=0
 }
 el('instructions').onclose=()=>{if(!el('settings').open)draw()}
+</script><style>
+#training{width:min(96%,620px);max-height:94dvh;padding:12px;overflow:auto}
+#training header{letter-spacing:0;position:sticky;top:-12px;background:#103e35;z-index:2}
+#training strong{font-size:22px}#training h3{margin:8px 0 4px;font-size:13px;text-align:left;color:#ccebe3}
+#training h3.on{color:#ffdb8f}#training .row{display:flex;gap:3px;justify-content:center}
+#training .row button{margin:0;border-radius:6px;background:ivory;color:#152c31;padding:9px 0;width:12%;font:700 clamp(14px,4vw,24px) Georgia}
+#training .row button.red{color:#b62841}#training .row button:disabled{opacity:1}
+#training .row button.dim{background:#89a89b}#training .row button.legal{outline:2px solid #ffce64;transform:translateY(-3px)}
+#training p{margin:8px 0;color:#fff8e3;line-height:1.4}
+#training .lessonTable{background:#092923;padding:9px;border-radius:12px;margin:12px 0;font-weight:700}
+#learnMode{background:#74edd1;color:#092923}
+</style>
+<dialog id="training" aria-labelledby="courseTitle"><header><strong id="courseTitle"></strong><button id="lessonHelp"></button><form method="dialog"><button id="exitCourse"></button></form></header>
+<div id="openHands"></div><p id="coach" aria-live="polite"></p><div id="lessonActions"></div></dialog>
+<script>
+function lessonLabel(){el('learnMode').textContent=tr('Practice · Open cards','Práctica · Cartas visibles')}
+lessonLabel()
+el('language').addEventListener('change',lessonLabel)
+el('lessonHelp').onclick=()=>el('help').onclick()
+el('learnMode').onclick=()=>{
+ const lesson=deal()
+ const hand=lesson.hands[lesson.caller]
+ lesson.hands[lesson.caller]=lesson.hands[0]
+ lesson.hands[0]=hand
+ lesson.turn=lesson.caller=0
+ const who=[en.seats[0],en.compass[1],en.seats[2],en.compass[3]]
+ const face=c=>c.r+c.s
+ const group=s=>s===lesson.trump?tr('trumps','triunfos'):s
+ const render=()=>{
+  const l=lesson, done=finished(l), full=l.table.length===4, p=l.turn
+  const moves=legal(l), lead=l.table.length&&effectiveSuit(l.table[0].c,l.trump)
+  const tip=el('coach'), actions=el('lessonActions')
+  const format=c=>'<button disabled class="'+red(c)+'">'+face(c)+'</button>'
+  const row=i=>'<h3 class="'+(!done&&!full&&p===i?'on':'')+'">'+(!done&&!full&&p===i?'➜ ':'')+who[i]+'</h3><div class="row" id="lessonSeat'+i+'">'+l.hands[i].map(format).join('')+'</div>'
+  el('openHands').innerHTML=row(2)+row(1)+row(3)+'<div class="lessonTable">'+en.trump+' '+(l.trump||'?')+' · '+en.teams[0]+' '+l.score[0]+' / '+en.teams[1]+' '+l.score[1]+'<br>'+ (l.table.map(x=>who[x.p]+' '+face(x.c)).join(' · ')||en.trick+' '+(l.count+1))+'</div>'+row(0)
+  actions.innerHTML=''
+  if(done){
+   tip.textContent=l.capture?en.caught+' · '+en.teams[l.capture.loser]+' +4':en.penalties+' · '+en.teams[0]+' '+l.penalties[0]+' / '+en.teams[1]+' '+l.penalties[1]
+   button('lessonActions',en.again,()=>el('learnMode').onclick())
+  }else if(!l.trump){
+   tip.textContent=en.choose+' '+tr('All queens, all jacks and 7♣ are also trumps.','Todas las damas, las jotas y el 7♣ también son triunfos.')
+   suits.forEach((s,i)=>button('lessonActions',s+' '+en.suitNames[i],()=>{callTrump(l,0,s);render()}))
+  }else if(full){
+   const winner=l.table.find(x=>x.p===p)
+   tip.textContent=who[p]+' · '+face(winner.c)+' '+tr('wins with the highest ','gana con ')+(effectiveSuit(winner.c,l.trump)===l.trump?tr('trump.','el triunfo más alto.'):tr('card of the led suit.','la carta más alta del palo de salida.'))
+   button('lessonActions',en.next,()=>{l.table=[];render()})
+  }else{
+   const follow=lead&&moves.some(c=>effectiveSuit(c,l.trump)===lead)
+   const why=!lead?tr('Lead any card.','Sal con cualquier carta.'):follow?tr('Must follow ','Hay que seguir ')+group(lead)+'.':tr('No matching cards. Any card is legal.','Sin cartas del palo de salida. Vale cualquier carta.')
+   const cards=Array.from(el('lessonSeat'+p).children)
+   cards.forEach((b,i)=>{
+    const c=l.hands[p][i], ok=moves.includes(c)
+    b.classList.add(ok?'legal':'dim')
+    if(!p){
+     b.disabled=false
+     b.onclick=()=>{
+      if(ok){play(l,c);render()}
+      else tip.textContent=face(c)+' → '+group(effectiveSuit(c,l.trump))+'. '+why
+     }
+    }
+   })
+   tip.textContent=who[p]+' · '+why
+   if(p){
+    const c=chooseCard(moves,l.table,p,l.trump)
+    button('lessonActions',tr('Next move','Siguiente jugada')+' · '+face(c),()=>{play(l,c);render()})
+   }
+  }
+ }
+ el('courseTitle').textContent=tr('Practice','Práctica')
+ el('lessonHelp').textContent=tr('Help','Ayuda')
+ el('exitCourse').textContent=tr('Exit','Salir')
+ render()
+ if(!el('training').open)el('training').showModal()
+}
 </script></body></html>
