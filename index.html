@@ -39,7 +39,49 @@ main{height:clamp(302px,42dvh,410px);border-radius:48%;box-shadow:inset 0 0 0 6p
 </head><body><header><strong>GOAT</strong><button id="mode"></button><button id="help"></button></header>
 <section id="score"></section><div id="losses" aria-live="polite"></div><main id="felt"></main><p id="status" aria-live="polite"></p><div id="summary" hidden></div><div id="chooser"></div><footer id="hand"></footer><button id="action" hidden></button>
 <div id="bar"><button id="shareGame"></button><button id="watch"></button><button id="pause"></button></div>
-<dialog id="settings"><strong>GOAT</strong><div><select id="language" aria-label="Language / Idioma"><option value="en">English</option><option value="es">Español</option></select></div><label id="profileLabel" for="nickname"></label><br><input id="nickname" maxlength="12" autocomplete="off"><div id="note"></div><p id="hint"></p><div id="matchup"><div id="clubs"></div><button id="shuffleTeams"></button></div><div id="seats"></div>
+<dialog id="settings"><strong>GOAT</strong><div><button id="learn"></button><select id="language" aria-label="Language / Idioma"><option value="en">English</option><option value="es">Español</option></select></div><label id="profileLabel" for="nickname"></label><br><input id="nickname" maxlength="12" autocomplete="off"><div id="note"></div><p id="hint"></p><div id="matchup"><div id="clubs"></div><button id="shuffleTeams"></button></div><div id="seats"></div>
 <button id="solo"></button><button id="bots"></button><br><button id="apply"></button><button id="reset" hidden></button>
-<nav><a id="support" href="support.html"></a> · <a id="privacy" href="privacy.html"></a></nav><small>GOAT · 0.3 · OregonPixel</small></dialog>
-<script src="game.js"></script><script src="en.js"></script><script src="art.js"></script><script src="ui.js?v=3"></script></body></html>
+<nav><a id="support" href="support.html"></a> · <a id="privacy" href="privacy.html"></a></nav><small>GOAT · 0.3.1 · OregonPixel</small></dialog>
+<script src="game.js"></script><script src="en.js"></script><script src="art.js"></script><script src="ui.js?v=3"></script><style>
+#learn{background:#174c41;color:#ffdf93;border:1px solid #e8cc7d;padding:9px 12px}#language{font-size:14px}
+#instructions{width:min(94%,530px);padding:0 18px 20px;text-align:left;overscroll-behavior:contain}
+#instructions header{position:sticky;top:0;background:#103e35;padding:12px 0;letter-spacing:0}
+#instructions strong{font-size:22px;letter-spacing:0}#instructions h2{font:700 18px system-ui;color:#ffdc91;margin:16px 0 4px}
+#instructions p{color:#fcfaf0;margin:0;font:16px/1.45 system-ui}#instructions em{color:#ffaaa9;font-style:normal}
+#instructions article{border-radius:12px;background:#092923;padding:12px;margin-top:14px}#instructions article h2{margin-top:0}
+html[lang=en] #instructions [lang=es],html[lang=es] #instructions [lang=en]{display:none}
+@media(max-width:380px){header strong{font-size:23px;letter-spacing:2px}header button{font-size:13px;padding:10px}}
+</style>
+<dialog id="instructions" aria-labelledby="rulesTitle"><header><strong id="rulesTitle"></strong><form method="dialog"><button id="dismissRules" autofocus></button></form></header>
+<div lang="en"><h2>Two against two</h2><p>Your partner sits opposite you. Each player gets 8 cards. Together, win more than 60 of the 120 card points. The first team to reach 12 penalties loses the match.</p>
+<h2>1 · Choose trumps</h2><p>Whoever holds J♣ must choose a trump suit and lead. All cards of that suit are trumps. So are 7♣, every queen and every jack.</p>
+<h2>2 · Play one card</h2><p>Play clockwise. Four cards make a trick. Follow the first card’s suit if you can. Otherwise play any card. The game lights up your legal choices.</p>
+<article><h2>Example</h2><p>Hearts are trumps. Someone leads 9<em>♦</em>. You hold 8<em>♦</em> and Q<em>♦</em>. You must play 8<em>♦</em> because the queen counts as a trump. If the queen is your only diamond, you can play anything.</p></article>
+<h2>3 · Take the trick</h2><p>The highest trump wins. If no trump was played, the highest card of the opening suit wins. The winner takes the points and leads next.</p>
+<h2>Strongest first</h2><p>7♣ → Q♣ Q♠ Q<em>♥</em> Q<em>♦</em> → J♣ J♠ J<em>♥</em> J<em>♦</em> → remaining trumps. Within a suit, A → 10 → K → 9 → 8 → 7.</p>
+<article><h2>7♣ catches Q♣</h2><p>If opponents play these cards in one trick, in either order, the deal ends immediately. Only the queen’s team gets 4 penalties. Partners cannot catch each other. If 7♣ leads and Q♣ is your only trump, you must play it.</p></article>
+<h2>Card points</h2><p>A = 11 · 10 = 10 · K = 4 · Q = 3 · J = 2. The 7, 8 and 9 score zero.</p>
+<h2>Read the scoreboard</h2><p>Small numbers show card points this deal. Large numbers show match penalties.</p><table><tr><th>Losing team</th><th>Penalties</th></tr><tr><td>31–59 points</td><td>+2</td></tr><tr><td>0–30 with at least one trick</td><td>+4</td></tr><tr><td>No tricks</td><td>+6</td></tr><tr><td>60–60 draw</td><td>0 each</td></tr></table></div>
+<div lang="es"><h2>Dos contra dos</h2><p>Tu pareja se sienta enfrente. Cada jugador recibe 8 cartas. Juntos intenten sumar más de 60 de los 120 puntos. El primer equipo que llegue a 12 de penalización pierde la partida.</p>
+<h2>1 · Elige el triunfo</h2><p>Quien tiene la J♣ debe elegir un palo y salir. Todas las cartas de ese palo son triunfos, al igual que el 7♣, todas las damas y todas las jotas.</p>
+<h2>2 · Juega una carta</h2><p>Se juega en sentido horario. Cuatro cartas forman una baza. Sigue el palo de salida si puedes. Si no, juega cualquier carta. El juego resalta las cartas permitidas.</p>
+<article><h2>Ejemplo</h2><p>El triunfo es corazones. Sale el 9<em>♦</em>. Si tienes el 8<em>♦</em> y la Q<em>♦</em>, debes jugar el 8<em>♦</em>. La dama cuenta como triunfo. Si tu único diamante es la Q<em>♦</em>, puedes jugar cualquier carta.</p></article>
+<h2>3 · Gana la baza</h2><p>Gana el triunfo más alto. Si nadie juega un triunfo, gana la carta más alta del palo de salida. Quien gana se lleva los puntos y sale en la siguiente baza.</p>
+<h2>De mayor a menor</h2><p>7♣ → Q♣ Q♠ Q<em>♥</em> Q<em>♦</em> → J♣ J♠ J<em>♥</em> J<em>♦</em> → demás triunfos. En cada palo, A → 10 → K → 9 → 8 → 7.</p>
+<article><h2>El 7♣ atrapa a la Q♣</h2><p>Si dos rivales juegan esas cartas en la misma baza, en cualquier orden, la mano termina. Solo el equipo de la dama recibe 4 de penalización. Entre compañeros no hay captura. Si sale el 7♣ y la Q♣ es tu único triunfo, debes jugarla.</p></article>
+<h2>Valor de las cartas</h2><p>A = 11 · 10 = 10 · K = 4 · Q = 3 · J = 2. El 7, el 8 y el 9 valen cero.</p>
+<h2>El marcador</h2><p>Los números pequeños son puntos de la mano y los grandes son penalizaciones acumuladas.</p><table><tr><th>Equipo perdedor</th><th>Penalización</th></tr><tr><td>31–59 puntos</td><td>+2</td></tr><tr><td>0–30 con alguna baza</td><td>+4</td></tr><tr><td>Sin bazas</td><td>+6</td></tr><tr><td>Empate 60–60</td><td>0 para ambos</td></tr></table></div></dialog>
+<script>
+function labelGuide(){el('learn').textContent=el('help').textContent=tr('How to play','Cómo jugar')}
+labelGuide()
+el('language').addEventListener('change',labelGuide)
+el('settings').addEventListener('close',labelGuide)
+el('help').onclick=el('learn').onclick=()=>{
+ clearTimeout(timer)
+ el('rulesTitle').textContent=tr('How to play','Cómo jugar')
+ el('dismissRules').textContent=tr('Close','Cerrar')
+ el('instructions').showModal()
+ el('instructions').scrollTop=0
+}
+el('instructions').onclose=()=>{if(!el('settings').open)draw()}
+</script></body></html>
