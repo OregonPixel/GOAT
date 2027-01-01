@@ -1,0 +1,94 @@
+name: Device checks
+on:
+  push:
+    paths: ['.github/workflows/device-test.yml']
+  workflow_dispatch:
+    inputs:
+      build:
+        description: Mobile workflow run ID
+        required: true
+        default: '53077613966'
+permissions:
+  actions: read
+  contents: read
+jobs:
+  launch:
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-26]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.build || '53077613966' }}
+          name: GOAT-${{ runner.os }}
+      - run: mkdir evidence
+      - name: Launch on iPhone simulator
+        if: runner.os == 'macOS'
+        run: |
+          ditto -x -k GOAT-simulator.zip .
+          xcrun simctl list devices available -j > devices.json
+          id=$(python3 -c 'import json; print(next(d["udid"] for k,ds in sorted(json.load(open("devices.json"))["devices"].items(),reverse=True) if "iOS" in k for d in ds if d["name"].startswith("iPhone")))')
+          xcrun simctl list devices | grep "$id" | tee evidence/device.txt
+          xcrun simctl bootstatus "$id" -b
+          xcrun simctl install "$id" App.app
+          for lang in en es; do
+            xcrun simctl launch --terminate-running-process --stdout="$PWD/evidence/$lang.log" --stderr="$PWD/evidence/$lang.err" "$id" com.oregonpixel.goat -AppleLanguages "($lang)"
+            sleep 12
+            xcrun simctl io "$id" screenshot "evidence/iphone-$lang.png"
+          done
+      - name: Launch on Android 16
+        if: runner.os == 'Linux'
+        run: |
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+          img='system-images;android-36;google_apis;x86_64'
+          sdkmanager 'emulator' "$img" > evidence/sdk.log
+          echo no | avdmanager create avd -n goat -k "$img" -d pixel_6
+          sudo -u "$USER" -g kvm env HOME="$HOME" ANDROID_HOME="$ANDROID_HOME" "$ANDROID_HOME/emulator/emulator" -avd goat -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot -no-metrics > evidence/emulator.log 2>&1 &
+          timeout 300 adb wait-for-device
+          for i in {1..100}; do if adb shell getprop sys.boot_completed | grep -q 1; then break; fi; sleep 3; done
+          adb shell input keyevent 82
+          adb install -t app-debug.apk
+          adb shell am start -W -n com.oregonpixel.goat/.MainActivity
+          sleep 12
+          adb exec-out screencap -p > evidence/android-menu.png
+          adb shell pidof com.oregonpixel.goat
+          adb logcat -d -s AndroidRuntime Capacitor > evidence/app.log
+          adb shell uiautomator dump /sdcard/ui.xml
+          adb pull /sdcard/ui.xml evidence/ui.xml
+          python3 - <<'PY'
+          import re,subprocess,xml.etree.ElementTree as ET
+          root=ET.parse('evidence/ui.xml')
+          start=next(e for e in root.iter() if 'Start match' in e.get('text','')+e.get('content-desc',''))
+          a,b,c,d=map(int,re.findall('[0-9]+',start.get('bounds')))
+          subprocess.check_call(['adb','shell','input','tap',str((a+c)//2),str((b+d)//2)])
+          PY
+          sleep 5
+          adb exec-out screencap -p > evidence/android-game.png
+          adb shell uiautomator dump /sdcard/game.xml
+          adb pull /sdcard/game.xml evidence/game.xml
+          grep -q 'Trick' evidence/game.xml
+      - name: Check rendered colors
+        run: |
+          python3 -m venv venv
+          venv/bin/pip install -q pillow
+          venv/bin/python - <<'PY'
+          import glob
+          from PIL import Image
+          for f in glob.glob('evidence/*.png'):
+              im=Image.open(f).convert('RGB')
+              pixels=list(im.resize((200,300)).getdata())
+              green=sum(g>r+12 and g>b-10 for r,g,b in pixels)
+              gold=sum(r>180 and g>140 and b<180 for r,g,b in pixels)
+              print(f,im.size,green,gold)
+              assert green>10000 and gold>20
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Screens-${{ runner.os }}
+          path: evidence/
+          retention-days: 14
