@@ -41,7 +41,7 @@ main{height:clamp(302px,42dvh,410px);border-radius:48%;box-shadow:inset 0 0 0 6p
 <div id="bar"><button id="shareGame"></button><button id="watch"></button><button id="pause"></button></div>
 <dialog id="settings"><strong>GOAT</strong><div><button id="learn"></button><select id="language" aria-label="Language / Idioma"><option value="en">English</option><option value="es">Español</option></select></div><label id="profileLabel" for="nickname"></label><br><input id="nickname" maxlength="12" autocomplete="off"><div id="note"></div><p id="hint"></p><button id="learnMode"></button><div id="matchup"><div id="clubs"></div><button id="shuffleTeams"></button></div><div id="seats"></div>
 <button id="solo"></button><button id="bots"></button><br><button id="apply"></button><button id="reset" hidden></button>
-<nav><a id="support" href="support.html"></a> · <a id="privacy" href="privacy.html"></a></nav><small>GOAT · 0.3.2 · OregonPixel</small></dialog>
+<nav><a id="support" href="support.html"></a> · <a id="privacy" href="privacy.html"></a></nav><small>GOAT · 0.3.3 · OregonPixel</small></dialog>
 <script src="game.js"></script><script src="en.js"></script><script src="art.js"></script><script src="ui.js?v=3"></script><style>
 #learn{background:#174c41;color:#ffdf93;border:1px solid #e8cc7d;padding:9px 12px}#language{font-size:14px}
 #instructions{width:min(94%,530px);padding:0 18px 20px;text-align:left;overscroll-behavior:contain}
@@ -118,7 +118,7 @@ el('learnMode').onclick=()=>{
   const tip=el('coach'), actions=el('lessonActions')
   const format=c=>'<button disabled class="'+red(c)+'">'+face(c)+'</button>'
   const row=i=>'<h3 class="'+(!done&&!full&&p===i?'on':'')+'">'+(!done&&!full&&p===i?'➜ ':'')+who[i]+'</h3><div class="row" id="lessonSeat'+i+'">'+l.hands[i].map(format).join('')+'</div>'
-  el('openHands').innerHTML=row(2)+row(1)+row(3)+'<div class="lessonTable">'+en.trump+' '+(l.trump||'?')+' · '+en.teams[0]+' '+l.score[0]+' / '+en.teams[1]+' '+l.score[1]+'<br>'+ (l.table.map(x=>who[x.p]+' '+face(x.c)).join(' · ')||en.trick+' '+(l.count+1))+'</div>'+row(0)
+  el('openHands').innerHTML=row(2)+row(1)+row(3)+'<div class="lessonTable">'+en.trump+' '+practiceTrump(l.trump)+' · '+en.teams[0]+' '+l.score[0]+' / '+en.teams[1]+' '+l.score[1]+'<br>'+ (l.table.map(x=>who[x.p]+' '+face(x.c)).join(' · ')||en.trick+' '+(l.count+1))+'</div>'+row(0)
   actions.innerHTML=''
   if(done){
    tip.textContent=l.capture?en.caught+' · '+en.teams[l.capture.loser]+' +4':en.penalties+' · '+en.teams[0]+' '+l.penalties[0]+' / '+en.teams[1]+' '+l.penalties[1]
@@ -158,4 +158,16 @@ el('learnMode').onclick=()=>{
  render()
  if(!el('training').open)el('training').showModal()
 }
+</script><style>
+#felt aside strong[data-trump],#training .lessonTable strong[data-trump]{display:inline-grid;place-items:center;vertical-align:middle;background:#fffaf0;color:#10191c;border-radius:7px;width:1.14em;height:1.14em;line-height:1;box-shadow:0 2px 5px #0004}
+#felt aside strong[data-trump="♥"],#felt aside strong[data-trump="♦"],#training .lessonTable strong[data-trump="♥"],#training .lessonTable strong[data-trump="♦"]{color:#bc1736}
+</style>
+<script>
+function markTrump(){
+ const symbol=el('felt').querySelector('aside strong')
+ if(symbol && suits.includes(symbol.textContent))symbol.dataset.trump=symbol.textContent
+}
+new MutationObserver(markTrump).observe(el('felt'),{childList:true})
+markTrump()
+function practiceTrump(s){return s?'<strong data-trump="'+s+'">'+s+'</strong>':'?'}
 </script></body></html>
