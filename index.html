@@ -37,11 +37,11 @@ main{height:clamp(302px,42dvh,410px);border-radius:48%;box-shadow:inset 0 0 0 6p
 @media(max-width:400px){body{padding:9px}button{padding:10px 12px}}
 </style><link rel="stylesheet" href="table.css?v=3">
 </head><body><header><strong>GOAT</strong><button id="mode"></button><button id="help"></button></header>
-<section id="score"></section><div id="losses" aria-live="polite"></div><main id="felt"></main><p id="status" aria-live="polite"></p><div id="summary" hidden></div><div id="chooser"></div><footer id="hand"></footer><button id="action" hidden></button>
+<section id="score"></section><div id="losses" aria-live="polite"></div><div id="board"><main id="felt"></main><div id="leftSix" role="img"></div><div id="rightSix" role="img"></div></div><p id="status" aria-live="polite"></p><div id="summary" hidden></div><div id="chooser"></div><footer id="hand"></footer><button id="action" hidden></button>
 <div id="bar"><button id="shareGame"></button><button id="watch"></button><button id="pause"></button></div>
 <dialog id="settings"><strong>GOAT</strong><div><button id="learn"></button><select id="language" aria-label="Language / Idioma"><option value="en">English</option><option value="es">Español</option></select></div><label id="profileLabel" for="nickname"></label><br><input id="nickname" maxlength="12" autocomplete="off"><div id="note"></div><p id="hint"></p><button id="learnMode"></button><div id="matchup"><div id="clubs"></div><button id="shuffleTeams"></button></div><div id="seats"></div>
 <button id="solo"></button><button id="bots"></button><br><button id="apply"></button><button id="reset" hidden></button>
-<nav><a id="support" href="support.html"></a> · <a id="privacy" href="privacy.html"></a></nav><small>GOAT · 0.3.3 · OregonPixel</small></dialog>
+<nav><a id="support" href="support.html"></a> · <a id="privacy" href="privacy.html"></a></nav><small>GOAT · 0.3.4 · OregonPixel</small></dialog>
 <script src="game.js"></script><script src="en.js"></script><script src="art.js"></script><script src="ui.js?v=3"></script><style>
 #learn{background:#174c41;color:#ffdf93;border:1px solid #e8cc7d;padding:9px 12px}#language{font-size:14px}
 #instructions{width:min(94%,530px);padding:0 18px 20px;text-align:left;overscroll-behavior:contain}
@@ -170,4 +170,48 @@ function markTrump(){
 new MutationObserver(markTrump).observe(el('felt'),{childList:true})
 markTrump()
 function practiceTrump(s){return s?'<strong data-trump="'+s+'">'+s+'</strong>':'?'}
+</script><style>
+#board{position:relative;max-width:720px;margin:20px auto 12px}
+#board main{margin:0 auto;width:100%}
+.tally{--h:clamp(92px,9vw,126px);height:calc(2 * var(--h));width:calc(.71 * var(--h));position:absolute;top:50%;transform:translateY(-50%);right:calc(100% + 38px);pointer-events:none}
+#rightSix{right:auto;left:calc(100% + 38px)}
+.six{box-sizing:border-box;position:absolute;inset:0 0 auto;height:50%;border-radius:9%;background:#fff9e9;color:#121f28;box-shadow:0 3px 10px #0005,inset 0 0 0 1px #dbcda9;display:grid;grid-template:repeat(3,1fr)/1fr 1fr;padding:0 12%;align-items:center;font:700 calc(var(--h) * .246)/1 Georgia;transition:transform .5s ease}
+.side1 .six{color:#b4213b}
+.six span:nth-child(n+5){transform:rotate(180deg)}
+.six:before{content:'6';position:absolute;top:4%;left:4%;font-size:.52em}
+.six.cover{background:repeating-linear-gradient(45deg,#ffffff20 0 1px,transparent 1px 7px),repeating-linear-gradient(-45deg,#ffffff20 0 1px,transparent 1px 7px),var(--tone);border:2px solid ivory;box-shadow:0 2px 5px #0006,inset 0 0 0 2px var(--ink);display:grid;place-items:center;grid-template:1fr/1fr;color:#ffe4a1}
+.six.cover:before{content:'✦';position:static;font-size:1.2em;background:var(--tone);border:1px solid currentColor;border-radius:50%;padding:.12em}
+@media(max-width:1040px){#board{width:96%}.tally{--h:clamp(44px,8vw,74px);top:0;transform:none;right:auto;left:0}#rightSix{left:auto;right:0}}
+@media(max-height:750px){#board{margin:12px auto}.tally{--h:48px}}
+@media(prefers-reduced-motion:reduce){.six{transition:none}}
+</style>
+<script>
+function sixState(value){
+ const n=Math.min(12,Math.max(0,value))
+ return {front:n>6,shift:(n>6?n-6:n)/6*100}
+}
+function paintSix(target,team,value){
+ const state=sixState(value)
+ const pair=team?['♥','♦']:['♣','♠']
+ const dots=s=>('<span>'+s+'</span>').repeat(6)
+ if(target.dataset.team!==String(team)){
+  target.dataset.team=String(team)
+  target.className='tally side'+team
+  target.innerHTML='<div class="six"></div><div class="six">'+dots(pair[0])+'</div><div class="six cover"></div>'
+ }
+ const [second,first,cover]=target.children
+ const move='translateY('+state.shift+'%)'
+ second.innerHTML=dots(pair[1])
+ second.style.transform=state.front?move:'none'
+ cover.style.display=state.front?'none':'grid'
+ cover.style.transform=move
+ target.setAttribute('aria-label',teamName(team)+' · '+en.penalties+' '+value)
+}
+function syncSixes(){
+ const first=(solo()||automatic()?homeSeat:0)%2
+ paintSix(el('leftSix'),first,g.penalties[first])
+ paintSix(el('rightSix'),1-first,g.penalties[1-first])
+}
+new MutationObserver(syncSixes).observe(el('score'),{childList:true})
+syncSixes()
 </script></body></html>
