@@ -52,3 +52,37 @@ nav{margin:12px auto}nav a{color:#ffdb8f;font-size:14px}
 #settings small{color:#b6dfcd}
 @media(max-height:750px){main{height:344px;margin:12px auto}i{height:64px;width:47px}.seat svg{width:22px;height:22px}.card{max-width:56px}#status{margin:6px}}
 @media(prefers-reduced-motion:reduce){.card{transition:none}}
+.side0{--ink:#74edd1;--tone:#123e3c}
+.side1{--ink:#ffae91;--tone:#492e32}
+#score,#clubs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:14px}
+.panel,#clubs>div{color:var(--ink);background:linear-gradient(115deg,var(--tone),#0b2229);border:1px solid var(--ink);border-radius:16px;display:flex;align-items:center;justify-content:center;gap:10px;padding:8px}
+.panel b,#clubs b{color:var(--ink);font-size:clamp(14px,2.5vw,20px)}
+.panel strong{font:800 30px system-ui;color:ivory;margin-left:auto}
+.panel small,#clubs small,.seat small{display:block;color:#e4eee9;font-size:12px;font-weight:500}
+.crest{font-size:29px;display:grid;place-items:center;background:var(--tone);width:43px;height:47px;clip-path:polygon(50% 0,98% 13%,91% 70%,50% 100%,9% 70%,2% 13%)}
+.round{font-size:13px}.round b{display:block;font-size:15px}
+#clubs>div{flex-direction:column;gap:2px}
+#clubs em{color:#fbd890;font:bold 14px Georgia}
+#shuffleTeams,#shareGame{background:#ffffff08;border:1px solid #8cafa9;color:ivory;font-size:13px;padding:9px 14px}
+#shuffleTeams{margin:8px}
+#seats button:nth-child(odd){box-shadow:inset 0 -3px #58d2be}
+#seats button:nth-child(even){box-shadow:inset 0 -3px #ff926f}
+.seat{background:var(--tone);border-color:var(--ink);line-height:1.22}
+.seat small{color:var(--ink);font-size:10px}
+.active .seat{outline:2px solid #ffd883;outline-offset:2px}
+.pointer:after{background:#ffdf88d9;top:calc(100% + 1px)}
+#losses.caught{color:#ffdb85;font-weight:800;background:#572a30;padding:8px;border-radius:10px}
+main{grid-template-columns:repeat(3,minmax(0,1fr))}
+main>div{min-width:0}
+#apply{min-width:70%;background:linear-gradient(#ffebad,#f7bd55)}
+@media(max-width:600px){
+#score,#clubs{gap:5px}.panel{display:grid;grid-template-columns:1fr auto;gap:0 4px;padding:5px;border-radius:12px}
+.panel .crest{grid-area:1/1;width:auto;height:25px;font-size:20px;background:none;clip-path:none}
+.panel strong{grid-area:1/2/3/3;font-size:22px}.panel small{font-size:10px}
+.panel b{font-size:13px}.round,.round b{font-size:11px}
+#losses{font-size:12px}.seat{padding:3px 5px;flex-direction:column;gap:1px;max-width:100%;border-radius:14px}
+.seat small{font-size:9px}.seat svg{width:22px;height:22px}
+main{height:404px}i{height:60px;width:45px}.pointer:after{height:14px;top:96%}
+dialog{padding:12px}dialog p{margin:7px 0;font-size:13px}
+}
+@media(max-width:600px) and (max-height:760px){main{height:356px}i{height:50px}.seat svg{width:17px;height:17px}.card{max-width:51px}}

@@ -5,7 +5,37 @@ let nickname=preference('nickname','').slice(0,12)
 function escapeName(name){
   return name.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
 }
-let homeSeat=0
+const mascots=[
+  ['🐺','Wolves','Lobos'],['🦊','Foxes','Zorros'],['🦅','Eagles','Águilas'],
+  ['🐻','Bears','Osos'],['🐯','Tigers','Tigres'],['🦈','Sharks','Tiburones'],
+  ['🦁','Lions','Leones'],['🐉','Dragons','Dragones']
+]
+const tr=(a,b)=>language==='es'?b:a
+const teamName=i=>mascots[lineup[i]][language==='es'?2:1]
+const crest=i=>'<span class="crest" aria-hidden="true">'+mascots[lineup[i]][0]+'</span>'
+let lineup,homeSeat=0
+function randomTeams(){
+  const a=(Math.floor(Math.random()*(lineup?7:8))+(lineup?lineup[0]+1:0))%8
+  lineup=[a,(a+1+Math.floor(Math.random()*7))%8]
+}
+randomTeams()
+function previewTeams(){
+  el('clubs').innerHTML=[0,1].map(i=>'<div class="side'+i+'">'+crest(i)+'<b>'+teamName(i)+'</b><small>'+en.pairs[i]+'</small></div>').join('<em>VS</em>')
+  el('shuffleTeams').hidden=started
+  el('shuffleTeams').textContent=tr('↻ Shuffle teams','↻ Cambiar equipos')
+  el('shareGame').textContent=tr('Share game','Compartir juego')
+}
+el('shuffleTeams').onclick=()=>{randomTeams();previewTeams()}
+el('shareGame').onclick=async()=>{
+  const url='https://oregonpixel.github.io/GOAT/'
+  try{
+    if(navigator.share) return await navigator.share({title:'GOAT · 2v2 Card Battle',text:tr('Can you catch the queen?','¿Puedes atrapar a la dama?'),url})
+    await navigator.clipboard.writeText(url)
+    el('shareGame').textContent=tr('Link copied ✓','Enlace copiado ✓')
+  }catch(e){
+    if(e.name!=='AbortError') prompt(tr('Copy game link','Copia el enlace'),url)
+  }
+}
 function restoreMatch(raw){
   try{
     const state=JSON.parse(raw)
@@ -20,6 +50,7 @@ function restoreMatch(raw){
     if(![game.score,game.penalties,game.tricks].every(a=>vector(a,2,x=>Number.isInteger(x)&&x>=0)))return false
     if(game.capture&&(!index(game.capture.winner)||![0,1].includes(game.capture.loser)))return false
     if(!finished(game)&&game.table.length<4&&!game.hands[game.turn].length)return false
+    if(vector(state.lineup,2,i=>Number.isInteger(i)&&i>=0&&i<mascots.length)&&state.lineup[0]!==state.lineup[1])lineup=state.lineup
     g=game;players=people;homeSeat=seat
     return true
   }catch(e){return false}
@@ -28,7 +59,7 @@ started=restoreMatch(preference('match.v1',''))
 el('reset').onclick=()=>{
   if(!confirm(en.discard))return
   remember('match.v1','')
-  g=deal();started=false;revealed=-1;paused=false
+  randomTeams();g=deal();started=false;revealed=-1;paused=false
   refreshText()
 }
 const solo=()=>players.filter(Boolean).length===1
@@ -56,6 +87,7 @@ function setup(){
   el('settings').showModal()
 }
 function refreshText(){
+  previewTeams()
   if(document.documentElement) document.documentElement.lang=language
   el('nickname').placeholder=en.guest
   el('profileLabel').textContent=en.nickname
@@ -90,6 +122,7 @@ el('watch').onclick=()=>{players[homeSeat]=!players[homeSeat];paused=false;revea
 el('pause').onclick=()=>{paused=!paused;draw()}
 function advance(){
   if(finished(g)){
+    if(matchOver(g)) randomTeams()
     const totals=matchOver(g)?[0,0]:g.penalties.slice()
     g=deal()
     g.penalties=totals
@@ -102,14 +135,15 @@ function draw(){
   const full=g.table.length===4, done=finished(g), over=matchOver(g)
   const active=!full && !done
   if(solo()) homeSeat=players.indexOf(true)
-  remember('match.v1',JSON.stringify({game:g,people:players,seat:homeSeat}))
+  remember('match.v1',JSON.stringify({game:g,people:players,seat:homeSeat,lineup}))
   const p=g.turn, human=players[p]
   // Only rotate the view. Seat indices still determine turns and partnerships.
   const bottom=solo() || automatic()?homeSeat:0
   const position=i=>(i-bottom+4)%4
-  const names=solo()?en.compass.map((name,i)=>en.seats[position(i)]):en.compass
+  const names=solo()?en.compass.map((name,i)=>en.seats[position(i)]):en.compass.slice()
   if(solo() && nickname) names[homeSeat]=escapeName(nickname)
-  const teams=solo()?[en.teams[homeSeat%2],en.teams[1-homeSeat%2]]:en.pairs
+  names.forEach((n,i)=>{if(!players[i]) names[i]=['Sam','Mia','Alex','Leo'][i]})
+  const teams=[teamName(0),teamName(1)]
   const visible=solo()?homeSeat:active && human && revealed===p?p:-1
   const chooser=el('chooser')
   chooser.innerHTML=''
@@ -117,12 +151,14 @@ function draw(){
   el('watch').textContent=automatic()?en.take:en.watch
   el('pause').hidden=!automatic() || over
   el('pause').textContent=paused?en.resume:en.pause
-  el('score').innerHTML='<b>'+teams[0]+' '+g.score[0]+'</b>'+en.trick+' '+(g.count+(full && !g.capture?0:1))+' / 8<b>'+teams[1]+' '+g.score[1]+'</b>'
-  el('losses').textContent=en.penalties+' · '+teams[0]+' '+g.penalties[0]+' / '+teams[1]+' '+g.penalties[1]+
-    (g.capture?' — '+en.caught+' · '+teams[g.capture.loser]+' +4':'')
+  const panel=i=>'<div class="panel side'+i+'">'+crest(i)+'<div><b>'+teams[i]+'</b><small>'+en.pairs[i]+' · '+g.score[i]+' pts'+'</small></div><strong>'+g.penalties[i]+'</strong></div>'
+  const first=bottom%2
+  el('score').innerHTML=panel(first)+'<div class="round">'+en.trick+'<b>'+(g.count+(full&&!g.capture?0:1))+' / 8</b></div>'+panel(1-first)
+  el('losses').className=g.capture?'caught':''
+  el('losses').textContent=g.capture?en.caught+' · '+teams[g.capture.loser]+' +4':en.penalties+tr(' · First to 12 loses',' · Pierde quien llegue a 12')
   el('felt').innerHTML='<aside>'+en.trump+'<br>7♣ Q J<br><strong>'+(g.trump||'?')+'</strong>'+(active?'<span class="pointer" style="transform:rotate('+position(p)*90+'deg)"></span>':'')+'</aside>'+names.map((name,i)=>{
     const x=g.table.find(a=>a.p===i)
-    return '<div class="'+(active && p===i?'active':'')+'" style="grid-area:'+['3/2','2/1','1/2','2/3'][position(i)]+'"><span class="seat">'+badge(position(i))+name+'</span><i data-rank="'+(x?x.c.r:'')+'" data-suit="'+(x?x.c.s:'')+'" class="'+(x?red(x.c):'empty')+'">'+(x?x.c.r+x.c.s:'·')+'</i></div>'
+    return '<div class="'+(active && p===i?'active':'')+'" style="grid-area:'+['3/2','2/1','1/2','2/3'][position(i)]+'"><span class="seat side'+(i%2)+'">'+badge(position(i))+'<span><small>'+en.compass[i]+' · '+(solo()&&position(i)===2?en.seats[2]:teams[i%2])+'</small><span>'+name+'</span></span></span><i data-rank="'+(x?x.c.r:'')+'" data-suit="'+(x?x.c.s:'')+'" class="'+(x?red(x.c):'empty')+'">'+(x?x.c.r+x.c.s:'·')+'</i></div>'
   }).join('')
   const status=el('status')
   if(over) status.textContent=teams[g.penalties[0]>=12?1:0]+en.champ
