@@ -6,6 +6,31 @@ function escapeName(name){
   return name.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
 }
 let homeSeat=0
+function restoreMatch(raw){
+  try{
+    const state=JSON.parse(raw)
+    const {game,people,seat}=state
+    const index=x=>Number.isInteger(x)&&x>=0&&x<4
+    const vector=(a,n,f)=>Array.isArray(a)&&a.length===n&&a.every(f)
+    const valid=c=>suits.includes(c.s)&&Number.isInteger(c.i)&&c.i>=0&&c.i<8&&ranks[c.i]===c.r
+    if(!index(seat)||!index(game.turn)||!index(game.caller)||!vector(people,4,x=>typeof x==='boolean'))return false
+    if(!Number.isInteger(game.count)||game.count<0||game.count>8||!(game.trump===null||suits.includes(game.trump)))return false
+    if(!vector(game.hands,4,h=>Array.isArray(h)&&h.length<=8&&h.every(valid)))return false
+    if(!Array.isArray(game.table)||game.table.length>4||!game.table.every(x=>index(x.p)&&valid(x.c)))return false
+    if(![game.score,game.penalties,game.tricks].every(a=>vector(a,2,x=>Number.isInteger(x)&&x>=0)))return false
+    if(game.capture&&(!index(game.capture.winner)||![0,1].includes(game.capture.loser)))return false
+    if(!finished(game)&&game.table.length<4&&!game.hands[game.turn].length)return false
+    g=game;players=people;homeSeat=seat
+    return true
+  }catch(e){return false}
+}
+started=restoreMatch(preference('match.v1',''))
+el('reset').onclick=()=>{
+  if(!confirm(en.discard))return
+  remember('match.v1','')
+  g=deal();started=false;revealed=-1;paused=false
+  refreshText()
+}
 const solo=()=>players.filter(Boolean).length===1
 const automatic=()=>!players.some(Boolean)
 function button(parent,label,action,style=''){
@@ -39,6 +64,8 @@ function refreshText(){
   el('mode').textContent=en.setup
   el('help').textContent=en.rules
   for(const key of ['hint','solo','bots','pause']) el(key).textContent=en[key]
+  for(const key of ['support','privacy','reset'])el(key).textContent=en[key]
+  el('reset').hidden=!started
   el('apply').textContent=started?en.apply:en.start
   seats()
 }
@@ -75,6 +102,7 @@ function draw(){
   const full=g.table.length===4, done=finished(g), over=matchOver(g)
   const active=!full && !done
   if(solo()) homeSeat=players.indexOf(true)
+  remember('match.v1',JSON.stringify({game:g,people:players,seat:homeSeat}))
   const p=g.turn, human=players[p]
   // Only rotate the view. Seat indices still determine turns and partnerships.
   const bottom=solo() || automatic()?homeSeat:0
@@ -114,6 +142,7 @@ function draw(){
   el('hand').className=active && human && g.trump?'':'preview'
   if(visible>=0) g.hands[visible].forEach(c=>{
     const b=button('hand',c.r+c.s,()=>{play(g,c);revealed=-1;draw()},'card '+red(c))
+    b.setAttribute('aria-label',c.r+' '+en.suitNames[suits.indexOf(c.s)])
     b.setAttribute('data-rank',c.r)
     b.setAttribute('data-suit',c.s)
     b.disabled=visible!==p || !legal(g).includes(c)

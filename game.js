@@ -99,3 +99,6 @@ function chooseCard(options,table,seat,trump){
   const winners=pool.filter(c=>power(c)>power(best.c))
   return cheapest(winners.length?winners:pool)
 }
+
+if(typeof module!=='undefined' && module.exports)
+  module.exports={deal,play,callTrump,botTrump,chooseCard,legal,finished,matchOver}

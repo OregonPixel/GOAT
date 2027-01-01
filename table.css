@@ -45,3 +45,10 @@ dialog select,dialog input{font:inherit;color:ivory;background:#092923;border:1p
 #nickname{width:190px;text-align:center}
 .seat{max-width:100%;overflow-wrap:anywhere}
 @media(max-width:600px){.seat{max-width:100px} .seat svg{flex-shrink:0} section{font-size:14px}section b{font-size:15px}}
+body{padding-top:max(12px,env(safe-area-inset-top));padding-bottom:max(16px,env(safe-area-inset-bottom));padding-left:max(9px,env(safe-area-inset-left));padding-right:max(9px,env(safe-area-inset-right))}
+dialog{max-height:85dvh;overflow:auto}
+nav{margin:12px auto}nav a{color:#ffdb8f;font-size:14px}
+#reset{background:transparent;color:#ffe0ce;border:1px solid #ffe0ce60}
+#settings small{color:#b6dfcd}
+@media(max-height:750px){main{height:344px;margin:12px auto}i{height:64px;width:47px}.seat svg{width:22px;height:22px}.card{max-width:56px}#status{margin:6px}}
+@media(prefers-reduced-motion:reduce){.card{transition:none}}

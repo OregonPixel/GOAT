@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>GOAT</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;max-width:580px;padding:16px;color:#f3f0de;background:#092923;font:16px system-ui;text-align:center}
@@ -32,9 +32,10 @@ i{width:60px;font-size:27px}
 main{height:clamp(302px,42dvh,410px);border-radius:48%;box-shadow:inset 0 0 0 6px #082e28, inset 0 0 0 7px #ceae6955}
 @media(max-width:400px){body{padding:9px}button{padding:10px 12px}}
 </style><link rel="stylesheet" href="table.css">
-<header><strong>GOAT</strong><button id="mode"></button><button id="help"></button></header>
+</head><body><header><strong>GOAT</strong><button id="mode"></button><button id="help"></button></header>
 <section id="score"></section><div id="losses" aria-live="polite"></div><main id="felt"></main><p id="status" aria-live="polite"></p><div id="summary" hidden></div><div id="chooser"></div><footer id="hand"></footer><button id="action" hidden></button>
 <div id="bar"><button id="watch"></button><button id="pause"></button></div>
 <dialog id="settings"><strong>GOAT</strong><div><select id="language" aria-label="Language / Idioma"><option value="en">English</option><option value="es">Español</option></select></div><label id="profileLabel" for="nickname"></label><br><input id="nickname" maxlength="12" autocomplete="off"><div id="note"></div><p id="hint"></p><div id="seats"></div>
-<button id="solo"></button><button id="bots"></button><br><button id="apply"></button></dialog>
-<script src="game.js"></script><script src="en.js"></script><script src="art.js"></script><script src="ui.js"></script></html>
+<button id="solo"></button><button id="bots"></button><br><button id="apply"></button><button id="reset" hidden></button>
+<nav><a id="support" href="support.html"></a> · <a id="privacy" href="privacy.html"></a></nav><small>GOAT · Beta 0.2</small></dialog>
+<script src="game.js"></script><script src="en.js"></script><script src="art.js"></script><script src="ui.js"></script></body></html>

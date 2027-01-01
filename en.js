@@ -1,4 +1,5 @@
 const english = {
+  support:'Help & feedback',privacy:'Privacy',reset:'Discard match',discard:'Discard this match and all its points?',
   nickname:'Nickname (optional)',guest:'Guest',local:'Only in this browser. Clear your name to play as a guest.',
   labels:['Deal summary','Card points','Tricks won','Penalty this deal','Match penalties'],
   setup:'Players',solo:'Solo',bots:'Bots only',human:'Player',bot:'Bot',apply:'Resume',start:'Start match',
@@ -14,6 +15,7 @@ const english = {
   results:['Your team wins','Their team wins','Draw'],again:'Deal again',trick:'Trick',trump:'Trumps',practice:'Practice'
 }
 const spanish={
+  support:'Ayuda y comentarios',privacy:'Privacidad',reset:'Descartar partida',discard:'¿Descartar la partida y todos sus puntos?',
   nickname:'Apodo (opcional)',guest:'Invitado',local:'Solo en este navegador. Borra tu apodo para jugar como invitado.',
   labels:['Resumen de la mano','Puntos','Bazas ganadas','Penalización','Penalizaciones totales'],
   setup:'Jugadores',solo:'En solitario',bots:'Solo bots',human:'Persona',bot:'Bot',apply:'Continuar',start:'Jugar',
