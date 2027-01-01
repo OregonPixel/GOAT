@@ -1,6 +1,10 @@
 const el=id=>document.getElementById(id)
 const red=c=>'♥♦'.includes(c.s)?'red':''
 let g=deal(), players=[true,false,false,false], draft, timer, paused=false, revealed=-1, started=false
+let nickname=preference('nickname','').slice(0,12)
+function escapeName(name){
+  return name.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+}
 let homeSeat=0
 const solo=()=>players.filter(Boolean).length===1
 const automatic=()=>!players.some(Boolean)
@@ -21,15 +25,35 @@ function seats(){
 }
 function setup(){
   clearTimeout(timer)
+  el('nickname').value=nickname
   draft=players.slice()
-  el('apply').textContent=started?en.apply:en.start
-  seats()
+  refreshText()
   el('settings').showModal()
 }
-for(const key of ['hint','solo','bots','pause']) el(key).textContent=en[key]
+function refreshText(){
+  if(document.documentElement) document.documentElement.lang=language
+  el('nickname').placeholder=en.guest
+  el('profileLabel').textContent=en.nickname
+  el('note').textContent=en.local
+  el('language').value=language
+  el('mode').textContent=en.setup
+  el('help').textContent=en.rules
+  for(const key of ['hint','solo','bots','pause']) el(key).textContent=en[key]
+  el('apply').textContent=started?en.apply:en.start
+  seats()
+}
+el('language').onchange=()=>{
+  language=el('language').value
+  remember('language',language)
+  en=language==='es'?spanish:english
+  refreshText()
+}
 el('solo').onclick=()=>{draft=[true,false,false,false];seats()}
 el('bots').onclick=()=>{draft.fill(false);seats()}
-el('apply').onclick=()=>{players=draft.slice();paused=false;el('settings').close()}
+el('apply').onclick=()=>{
+  nickname=el('nickname').value.trim().slice(0,12)
+  remember('nickname',nickname)
+  players=draft.slice();paused=false;el('settings').close()}
 el('settings').onclose=()=>{started=true;revealed=-1;draw()}
 el('mode').textContent=en.setup
 el('mode').onclick=setup
@@ -56,6 +80,7 @@ function draw(){
   const bottom=solo() || automatic()?homeSeat:0
   const position=i=>(i-bottom+4)%4
   const names=solo()?en.compass.map((name,i)=>en.seats[position(i)]):en.compass
+  if(solo() && nickname) names[homeSeat]=escapeName(nickname)
   const teams=solo()?[en.teams[homeSeat%2],en.teams[1-homeSeat%2]]:en.pairs
   const visible=solo()?homeSeat:active && human && revealed===p?p:-1
   const chooser=el('chooser')

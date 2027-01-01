@@ -40,3 +40,8 @@ aside{width:64px}
 .pointer:after{width:22px;left:calc(50% - 11px);height:18px}
 #bar button{font-size:13px}
 }
+dialog select,dialog input{font:inherit;color:ivory;background:#092923;border:1px solid #77ad94;padding:8px;border-radius:10px;margin:8px auto;max-width:95%}
+#note{font-size:12px;color:#cbe6db}
+#nickname{width:190px;text-align:center}
+.seat{max-width:100%;overflow-wrap:anywhere}
+@media(max-width:600px){.seat{max-width:100px} .seat svg{flex-shrink:0} section{font-size:14px}section b{font-size:15px}}
