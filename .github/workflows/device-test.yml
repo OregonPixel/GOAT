@@ -1,18 +1,21 @@
 name: Device checks
 on:
-  push:
-    paths: ['.github/workflows/device-test.yml']
+  workflow_run:
+    workflows: ['GOAT mobile beta']
+    branches: [main]
+    types: [completed]
   workflow_dispatch:
     inputs:
       build:
         description: Mobile workflow run ID
         required: true
-        default: '53077613966'
+        default: '53080230908'
 permissions:
   actions: read
   contents: read
 jobs:
   launch:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     timeout-minutes: 20
     strategy:
       fail-fast: false
@@ -23,7 +26,7 @@ jobs:
       - uses: actions/download-artifact@v5
         with:
           github-token: ${{ github.token }}
-          run-id: ${{ inputs.build || '53077613966' }}
+          run-id: ${{ inputs.build || github.event.workflow_run.id }}
           name: GOAT-${{ runner.os }}
       - run: mkdir evidence
       - name: Launch on iPhone simulator
@@ -49,7 +52,7 @@ jobs:
           echo no | avdmanager create avd -n goat -k "$img" -d pixel_6
           adb start-server
           ls -l /dev/kvm
-          sudo -u "$USER" -g kvm env HOME="$HOME" ANDROID_HOME="$ANDROID_HOME" ANDROID_AVD_HOME="$HOME/.android/avd" "$ANDROID_HOME/emulator/emulator" -avd goat -no-window -no-audio -no-boot-anim -gpu swiftshader -no-snapshot -cores 2 -memory 2048 > evidence/emulator.log 2>&1 &
+          sudo runuser -u "$USER" -g kvm -- env HOME="$HOME" ANDROID_HOME="$ANDROID_HOME" ANDROID_AVD_HOME="$HOME/.android/avd" "$ANDROID_HOME/emulator/emulator" -avd goat -no-window -no-audio -no-boot-anim -gpu swiftshader -no-snapshot -cores 2 -memory 2048 > evidence/emulator.log 2>&1 &
           pid=$!
           for i in {1..120}; do
             if ! kill -0 "$pid" 2>/dev/null; then tail -80 evidence/emulator.log; exit 1; fi
